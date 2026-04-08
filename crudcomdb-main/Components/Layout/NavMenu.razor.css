@@ -1,0 +1,111 @@
+:root {
+    --bg-main: #0d0d0d;
+    --bg-secondary: #141414;
+    --border: #262626;
+    --accent: #eab308;
+    --accent-soft: #facc15;
+    --text-main: #f5f5f5;
+    --text-muted: #a3a3a3;
+}
+
+/* NAVBAR BASE - Topo */
+.top-row {
+    min-height: 3.5rem;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+}
+
+/* BOTÃO MOBILE */
+.navbar-toggler {
+    appearance: none;
+    cursor: pointer;
+    width: 3rem;
+    height: 2.2rem;
+    position: absolute;
+    top: 0.6rem;
+    right: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28245, 245, 245, 0.7%29' stroke-linecap='round' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.5rem var(--bg-secondary);
+    transition: all 0.2s ease;
+}
+
+.navbar-toggler:hover {
+    border-color: var(--accent);
+}
+
+/* LOGO */
+.navbar-brand {
+    font-size: 1.1rem;
+    color: var(--text-main);
+    font-weight: 500;
+    padding-left: 1rem;
+    text-decoration: none;
+}
+
+.navbar-brand:hover {
+    color: var(--accent);
+}
+
+/* NAV ITENS E LINKS */
+.nav-item {
+    font-size: 0.95rem;
+    padding: 0.3rem 0.5rem;
+}
+
+.nav-item ::deep .nav-link {
+    color: var(--text-muted);
+    background: transparent;
+    border-radius: 8px;
+    height: 2.8rem;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.nav-item ::deep .nav-link:hover {
+    background-color: #1a1a1a;
+    color: var(--text-main);
+}
+
+.nav-item ::deep .nav-link.active {
+    background-color: #1a1a1a;
+    color: var(--accent);
+    border: 1px solid var(--border);
+}
+
+/* --- FIX PARA O AZUL (DESKTOP) --- */
+
+.nav-scrollable {
+    display: none;
+    background-color: var(--bg-main) !important; /* Força o fundo escuro */
+}
+
+.navbar-toggler:checked ~ .nav-scrollable {
+    display: block;
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler {
+        display: none;
+    }
+
+    /* Força o container pai da navegação a ser preto no Desktop */
+    nav {
+        background-color: var(--bg-main) !important;
+        border-right: 1px solid var(--border);
+    }
+
+    .nav-scrollable {
+        display: block;
+        /* Garante que ocupe a altura toda sem o gradiente azul */
+        height: calc(100vh - 3.5rem);
+        background-color: var(--bg-main) !important;
+        overflow-y: auto;
+    }
+}

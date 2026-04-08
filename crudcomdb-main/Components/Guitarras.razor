@@ -1,0 +1,410 @@
+@page "/guitarras"
+@using crudcomdb.Models
+@using crudcomdb.Interfaces
+@inject IGuitarraRepository GuitarraRepo
+@inject ICategoriaRepository CategoriaRepo
+@rendermode InteractiveServer
+
+<style>
+    :root {
+        --bg: #0d0d0d;
+        --card: #141414;
+        --border: #222;
+        --input: #0f0f0f;
+
+        --text-main: #f5f5f5;
+        --text-muted: #a3a3a3;
+
+        --accent: #eab308;
+        --accent-soft: #facc15;
+    }
+
+    body {
+        background-color: var(--bg);
+        color: var(--text-main);
+    }
+
+    .page-container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .header-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+    .btn-dark-minimal {
+        background-color: #1a1a1a;
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        border-radius: 8px;
+        padding: 8px 16px;
+        transition: 0.2s;
+    }
+
+    .btn-dark-minimal:hover {
+        background-color: #262626;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .card-dark {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        transition: 0.2s;
+    }
+
+    .card-dark:hover {
+        border-color: #333;
+    }
+
+    .card-img-container {
+        background-color: var(--input);
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* 🔥 CORREÇÃO DEFINITIVA DO TEXTO ESCURO */
+    .card-body {
+        color: var(--text-main);
+    }
+
+    .card-body h5,
+    .card-body .card-title {
+        color: var(--text-main);
+    }
+
+    .card-body p {
+        color: var(--text-muted);
+    }
+
+    .badge-minimal {
+        background-color: #1a1a1a;
+        color: var(--accent);
+        border: 1px solid var(--border);
+    }
+
+    .text-muted-custom {
+        color: var(--text-muted);
+    }
+
+    .price {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--accent);
+    }
+
+    /* MODAL */
+
+    .modal-content {
+        background-color: var(--card);
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid var(--border);
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--border);
+    }
+
+    .form-control, .form-select {
+        background-color: var(--input);
+        border: 1px solid var(--border);
+        color: var(--text-main);
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: var(--input);
+        border-color: var(--accent);
+        box-shadow: none;
+        color: #fff;
+    }
+
+    label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    /* ===== CORREÇÃO NAV MENU (REMOVE AZUL DO BLazor/Bootstrap) ===== */
+
+.nav-item ::deep .nav-link {
+    border-left: none !important;
+    box-shadow: none !important;
+}
+
+.nav-item ::deep a.active {
+    background-color: #1a1a1a !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border);
+}
+
+/* remove qualquer barrinha azul escondida */
+.nav-item ::deep .nav-link::before,
+.nav-item ::deep .nav-link::after {
+    display: none !important;
+}
+
+/* remove foco azul */
+.nav-link:focus,
+.nav-link:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* remove highlight azul mobile (iOS/Chrome) */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+</style>
+
+<div class="page-container mt-5">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="header-title">Guitarras</h2>
+        <button class="btn-dark-minimal" @onclick="AbrirModal">
+            + Adicionar
+        </button>
+    </div>
+
+    <!-- LISTA -->
+    <div class="row">
+        @foreach (var g in listaGuitarras)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card card-dark h-100">
+
+                    <div class="card-img-container text-center p-3">
+                        <img src="@(string.IsNullOrEmpty(g.ImagemUrl) ? "https://via.placeholder.com/200x150" : g.ImagemUrl)"
+                             class="img-fluid" style="max-height: 160px;">
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted-custom small">@g.MadeiraCorpo</span>
+                        </div>
+
+                        <h5 class="mb-1">@g.Marca @g.Modelo</h5>
+
+                        <p class="small mb-2">
+                            @g.MaterialBraco • @g.PerfilBraco • @g.Escala
+                        </p>
+
+                        <div class="price mb-3">
+                            R$ @g.Preco.ToString("N2")
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn-dark-minimal w-100" @onclick="() => Editar(g)">
+                                Editar
+                            </button>
+                            <button class="btn-dark-minimal w-100" @onclick="() => Deletar(g.Id)">
+                                Excluir
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (mostrarModal)
+{
+    <div class="modal fade show d-block" style="background: rgba(0,0,0,0.6);">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(model.Id == 0 ? "Nova Guitarra" : "Editar Guitarra")
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="() => mostrarModal = false"></button>
+                </div>
+
+                <EditForm Model="model" OnValidSubmit="Salvar">
+                    <DataAnnotationsValidator />
+
+                    <div class="modal-body">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Modelo</label>
+                                <InputText @bind-Value="model.Modelo" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Marca</label>
+                                <select class="form-select" @onchange="OnMarcaChanged">
+                                    <option value="">Selecione...</option>
+                                    @foreach (var m in Marcas)
+                                    {
+                                        <option value="@m" selected="@(model.Marca == m)">@m</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Perfil do Braço</label>
+                                <InputSelect @bind-Value="model.PerfilBraco" class="form-select">
+                                    <option value="">Selecione...</option>
+                                    @foreach (var p in PerfisBraco)
+                                    {
+                                        <option value="@p">@p</option>
+                                    }
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Escala</label>
+                                <InputSelect @bind-Value="model.Escala" class="form-select">
+                                    <option value="">Selecione...</option>
+                                    @foreach (var e in Escalas)
+                                    {
+                                        <option value="@e">@e</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Material do Braço</label>
+                                <InputSelect @bind-Value="model.MaterialBraco" class="form-select">
+                                    <option value="">Selecione...</option>
+                                    @foreach (var mat in MateriaisBraco)
+                                    {
+                                        <option value="@mat">@mat</option>
+                                    }
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Madeira do Corpo</label>
+                                <InputSelect @bind-Value="model.MadeiraCorpo" class="form-select">
+                                    <option value="">Selecione...</option>
+                                    @foreach (var mad in MadeirasCorpo)
+                                    {
+                                        <option value="@mad">@mad</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 text-center border rounded p-3" style="border-color:#222;">
+                            @if (!string.IsNullOrEmpty(model.ImagemUrl))
+                            {
+                                <img src="@model.ImagemUrl" style="height: 90px;" />
+                            }
+                            else
+                            {
+                                <span class="text-muted-custom">Logo da marca aparecerá aqui</span>
+                            }
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label>Preço</label>
+                                <InputNumber @bind-Value="model.Preco" class="form-control" />
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-dark-minimal" @onclick="() => mostrarModal = false">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-dark-minimal">
+                            Salvar
+                        </button>
+                    </div>
+
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+    
+}
+
+@code {
+    private List<Guitarra> listaGuitarras = new();
+    private List<Categoria> listaCategorias = new();
+    private Guitarra model = new();
+    private bool mostrarModal = false;
+
+    private List<string> Marcas = new() { "Fender", "Gibson", "Ibanez", "ESP", "Jackson", "PRS", "Gretsch", "Solo King", "FGN", "Tagima" };
+    private List<string> PerfisBraco = new() { "C Shape", "U Shape", "V Shape", "Modern C", "Thin U", "Modern D" };
+    private List<string> MateriaisBraco = new() { "Maple", "Mahogany", "Roasted Maple", "Rosewood" };
+    private List<string> MadeirasCorpo = new() { "Alder", "Ash", "Mahogany", "Basswood", "Poplar" };
+    private List<string> Escalas = new() { "24.75\"", "25.5\"", "25\"", "27\" (Barítono)" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarDados();
+    }
+
+    private async Task CarregarDados()
+    {
+        listaGuitarras = await GuitarraRepo.Listar();
+        listaCategorias = await CategoriaRepo.Listar();
+    }
+
+    private void OnMarcaChanged(ChangeEventArgs e)
+    {
+        var marcaSelecionada = e.Value?.ToString();
+        model.Marca = marcaSelecionada ?? "";
+
+        if (!string.IsNullOrEmpty(marcaSelecionada))
+        {
+            string nomeArquivo = marcaSelecionada.Replace(" ", "").ToLower();
+            model.ImagemUrl = $"/images/guitarras/{nomeArquivo}.png";
+        }
+        else
+        {
+            model.ImagemUrl = "";
+        }
+    }
+
+    private void AbrirModal()
+    {
+        model = new();
+        mostrarModal = true;
+    }
+
+    private void Editar(Guitarra g)
+    {
+        model = g;
+        mostrarModal = true;
+    }
+
+    private async Task Deletar(int id)
+    {
+        await GuitarraRepo.Deletar(id);
+        await CarregarDados();
+    }
+
+    private async Task Salvar()
+    {
+    model.CategoriaId = 1; 
+
+    if (model.Id == 0)
+        await GuitarraRepo.Salvar(model);
+    else
+        await GuitarraRepo.Atualizar(model);
+
+    mostrarModal = false;
+    await CarregarDados();
+    }
+} 
